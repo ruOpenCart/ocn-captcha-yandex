@@ -1,0 +1,88 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-captcha" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-save"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a></div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="alert alert-{{ selected ? 'info' : 'warning' }}"><i class="fa-solid fa-circle-{{ selected ? 'info' : 'exclamation' }}"></i> {{ text_selected }}</div>
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-captcha" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label for="input-status" class="col-sm-2 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="captcha_yandex_status" value="0"/>
+                <input type="checkbox" name="captcha_yandex_status" value="1" id="input-status" class="form-check-input"{% if captcha_yandex_status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3 required">
+            <label for="input-client-key" class="col-sm-2 col-form-label">{{ entry_client_key }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="captcha_yandex_client_key" value="{{ captcha_yandex_client_key }}" placeholder="{{ entry_client_key }}" id="input-client-key" class="form-control" autocomplete="off"/>
+              <div id="error-client-key" class="invalid-feedback"></div>
+            </div>
+          </div>
+          <div class="row mb-3 required">
+            <label for="input-server-key" class="col-sm-2 col-form-label">{{ entry_server_key }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="captcha_yandex_server_key" value="{{ captcha_yandex_server_key }}" placeholder="{{ entry_server_key }}" id="input-server-key" class="form-control" autocomplete="off"/>
+              <div id="error-server-key" class="invalid-feedback"></div>
+              <div class="form-text">{{ help_keys }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-invisible" class="col-sm-2 col-form-label">{{ entry_invisible }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="captcha_yandex_invisible" value="0"/>
+                <input type="checkbox" name="captcha_yandex_invisible" value="1" id="input-invisible" class="form-check-input"{% if captcha_yandex_invisible %} checked{% endif %}/>
+              </div>
+              <div class="form-text">{{ help_invisible }}</div>
+            </div>
+          </div>
+          <div id="shield-position" class="row mb-3{% if not captcha_yandex_invisible %} d-none{% endif %}">
+            <label for="input-shield-position" class="col-sm-2 col-form-label">{{ entry_shield_position }}</label>
+            <div class="col-sm-10">
+              <select name="captcha_yandex_shield_position" id="input-shield-position" class="form-select">
+                {% for shield_position in shield_positions %}
+                  <option value="{{ shield_position.value }}"{% if shield_position.value == captcha_yandex_shield_position %} selected{% endif %}>{{ shield_position.text }}</option>
+                {% endfor %}
+              </select>
+              <div class="form-text">{{ help_shield_position }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-fail-open" class="col-sm-2 col-form-label">{{ entry_fail_open }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="captcha_yandex_fail_open" value="0"/>
+                <input type="checkbox" name="captcha_yandex_fail_open" value="1" id="input-fail-open" class="form-check-input"{% if captcha_yandex_fail_open %} checked{% endif %}/>
+              </div>
+              <div class="form-text">{{ help_fail_open }}</div>
+            </div>
+          </div>
+        </form>
+        <div class="alert alert-info mb-0"><i class="fa-solid fa-circle-info"></i> {{ text_info }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+$('#input-invisible').on('change', function() {
+    $('#shield-position').toggleClass('d-none', !this.checked);
+});
+//--></script>
+{{ footer }}

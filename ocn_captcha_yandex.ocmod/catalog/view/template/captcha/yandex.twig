@@ -1,0 +1,128 @@
+{% if invisible %}
+<div class="mb-3">
+  <div id="{{ id }}" class="ocn-captcha-yandex" data-sitekey="{{ client_key }}" data-hl="{{ language }}" data-invisible="1" data-shield-position="{{ shield_position }}"></div>
+  <div id="error-captcha" class="invalid-feedback"></div>
+</div>
+{% else %}
+<fieldset>
+  <legend>{{ text_captcha }}</legend>
+  <div class="mb-3 required">
+    <div id="{{ id }}" class="ocn-captcha-yandex" data-sitekey="{{ client_key }}" data-hl="{{ language }}" data-invisible="0" style="min-height: 100px;"></div>
+    <div id="error-captcha" class="invalid-feedback"></div>
+  </div>
+</fieldset>
+{% endif %}
+<script type="text/javascript"><!--
+(function() {
+    if (!window.ocnCaptchaYandex) {
+        var widgets = [];
+
+        var manager = window.ocnCaptchaYandex = {
+            // Widgets for the containers on the page; those of removed forms go.
+            render: function() {
+                if (!window.smartCaptcha) {
+                    return;
+                }
+
+                widgets = widgets.filter(function(element) {
+                    if (document.body.contains(element)) {
+                        return true;
+                    }
+
+                    window.smartCaptcha.destroy(element.ocnWidget);
+
+                    return false;
+                });
+
+                document.querySelectorAll('.ocn-captcha-yandex:not([data-widget])').forEach(function(element) {
+                    var invisible = element.getAttribute('data-invisible') == '1';
+
+                    var params = {
+                        sitekey: element.getAttribute('data-sitekey'),
+                        hl: element.getAttribute('data-hl'),
+                        invisible: invisible,
+                        callback: function() {
+                            // The invisible check was started by a send of the form: send it now.
+                            if (invisible && element.ocnSubmitter !== undefined) {
+                                var form = element.closest('form');
+                                var submitter = element.ocnSubmitter;
+
+                                delete element.ocnSubmitter;
+
+                                if (form) {
+                                    if (submitter && submitter.form === form) {
+                                        form.requestSubmit(submitter);
+                                    } else {
+                                        form.requestSubmit();
+                                    }
+                                }
+                            }
+                        }
+                    };
+
+                    if (invisible) {
+                        params.shieldPosition = element.getAttribute('data-shield-position');
+                    }
+
+                    element.ocnWidget = window.smartCaptcha.render(element, params);
+                    element.setAttribute('data-widget', '1');
+
+                    window.smartCaptcha.subscribe(element.ocnWidget, 'token-expired', function() {
+                        window.smartCaptcha.reset(element.ocnWidget);
+                    });
+
+                    widgets.push(element);
+                });
+            }
+        };
+
+        window.ocnCaptchaYandexLoad = manager.render;
+
+        // The invisible check starts when a form with it is sent without a token.
+        document.addEventListener('submit', function(e) {
+            if (!window.smartCaptcha) {
+                return;
+            }
+
+            var element = e.target.querySelector('.ocn-captcha-yandex[data-invisible="1"][data-widget]');
+
+            if (!element || window.smartCaptcha.getResponse(element.ocnWidget)) {
+                return;
+            }
+
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            element.ocnSubmitter = e.submitter || null;
+
+            window.smartCaptcha.execute(element.ocnWidget);
+        }, true);
+
+        // A token is checked once: the widget of a form that has sent its token starts again.
+        if (window.jQuery) {
+            jQuery(document).ajaxComplete(function(event, xhr, settings) {
+                if (!window.smartCaptcha || typeof settings.data != 'string' || settings.data.indexOf('smart-token=') == -1) {
+                    return;
+                }
+
+                widgets.forEach(function(element) {
+                    var token = window.smartCaptcha.getResponse(element.ocnWidget);
+
+                    if (token && settings.data.indexOf('smart-token=' + encodeURIComponent(token)) != -1) {
+                        window.smartCaptcha.reset(element.ocnWidget);
+                    }
+                });
+            });
+        }
+
+        var script = document.createElement('script');
+
+        script.src = '{{ script }}?render=onload&onload=ocnCaptchaYandexLoad';
+        script.async = true;
+
+        document.head.appendChild(script);
+    }
+
+    window.ocnCaptchaYandex.render();
+})();
+//--></script>
