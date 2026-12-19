@@ -69,4 +69,12 @@ ocn_captcha_yandex.ocmod/
   catalog/view/template/captcha/yandex.twig
 ```
 
-Архив для «Расширения → Установщик»: содержимое `ocn_captcha_yandex.ocmod/` в zip с именем `ocn_captcha_yandex.ocmod.zip`.
+## Сборка
+
+Архив для «Расширения → Установщик» появляется рядом с пакетом: `dist/ocn_captcha_yandex.ocmod.zip`. В корне архива `install.json`, без обёртки `upload/`. Сборщику нужен только каталог `ocn/captcha_yandex`.
+
+```text
+php ocn/captcha_yandex/build.php
+```
+
+Сборщик проверяет код пакета, номер по SemVer и блок `compatibility` в `install.json`, отсутствие ссылок на файлы темы и других пакетов и обязательные файлы архива. Их список — в `build.php`: новый файл пакета добавляйте и туда.
