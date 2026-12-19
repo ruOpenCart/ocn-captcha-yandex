@@ -19,6 +19,11 @@ class Yandex extends \Opencart\System\Engine\Controller {
 	 * @return string
 	 */
 	public function index(): string {
+		// Without the client key the widget cannot start, and validate() lets the form pass.
+		if ((string)$this->config->get('captcha_yandex_client_key') === '') {
+			return '';
+		}
+
 		$this->load->language('extension/ocn_captcha_yandex/captcha/yandex');
 
 		$position = (string)$this->config->get('captcha_yandex_shield_position');
@@ -39,6 +44,11 @@ class Yandex extends \Opencart\System\Engine\Controller {
 	 * @return string the error, empty if the visitor passed
 	 */
 	public function validate(): string {
+		// The extension has no keys yet: there is no widget on the form, so there is no token to wait for.
+		if ((string)$this->config->get('captcha_yandex_client_key') === '') {
+			return '';
+		}
+
 		$this->load->language('extension/ocn_captcha_yandex/captcha/yandex');
 
 		$token = trim((string)($this->request->post['smart-token'] ?? ''));
