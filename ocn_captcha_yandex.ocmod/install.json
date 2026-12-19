@@ -1,8 +1,8 @@
 {
-  "name": "[OCN] Yandex SmartCaptcha",
+  "name": "OCN: Yandex SmartCaptcha",
   "description": "Капча Yandex SmartCaptcha для форм магазина: регистрация, оформление заказа, отзывы, комментарии, контакты, возвраты. Обычный виджет «Я не робот» или невидимая проверка.",
   "code": "ocn_captcha_yandex",
-  "version": "1.0.0",
+  "version": "4.1.0.0",
   "author": "OCN",
   "link": "https://github.com/ruOpenCart/opencart"
 }

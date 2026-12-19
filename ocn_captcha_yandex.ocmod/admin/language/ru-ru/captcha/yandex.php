@@ -1,6 +1,6 @@
 <?php
 // Heading
-$_['heading_title']          = 'Yandex SmartCaptcha';
+$_['heading_title']          = 'OCN: Yandex SmartCaptcha';
 
 // Text
 $_['text_extension']         = 'Расширения';
