@@ -98,22 +98,76 @@
             window.smartCaptcha.execute(element.ocnWidget);
         }, true);
 
-        // A token is checked once: the widget of a form that has sent its token starts again.
-        if (window.jQuery) {
-            jQuery(document).ajaxComplete(function(event, xhr, settings) {
-                if (!window.smartCaptcha || typeof settings.data != 'string' || settings.data.indexOf('smart-token=') == -1) {
+        // A token is checked once: the widget of a form that has sent its token starts again
+        // when the answer comes. Requests are read from fetch and XMLHttpRequest, so any
+        // theme works, with jQuery or without it.
+        var sent = function(body) {
+            var list = [];
+
+            if (!window.smartCaptcha || !body) {
+                return list;
+            }
+
+            widgets.forEach(function(element) {
+                var token = window.smartCaptcha.getResponse(element.ocnWidget);
+                var match = false;
+
+                if (!token) {
                     return;
                 }
 
-                widgets.forEach(function(element) {
-                    var token = window.smartCaptcha.getResponse(element.ocnWidget);
+                if (typeof body == 'string') {
+                    match = body.indexOf('smart-token=' + encodeURIComponent(token)) != -1;
+                } else if ((window.FormData && body instanceof FormData) || (window.URLSearchParams && body instanceof URLSearchParams)) {
+                    match = body.get('smart-token') === token;
+                }
 
-                    if (token && settings.data.indexOf('smart-token=' + encodeURIComponent(token)) != -1) {
-                        window.smartCaptcha.reset(element.ocnWidget);
-                    }
-                });
+                if (match) {
+                    list.push(element);
+                }
             });
+
+            return list;
+        };
+
+        var reset = function(list) {
+            list.forEach(function(element) {
+                window.smartCaptcha.reset(element.ocnWidget);
+            });
+        };
+
+        if (window.fetch) {
+            var original = window.fetch;
+
+            window.fetch = function(input, init) {
+                var list = sent(init && init.body);
+                var request = original.apply(this, arguments);
+
+                if (list.length) {
+                    request.then(function() {
+                        reset(list);
+                    }, function() {
+                        reset(list);
+                    });
+                }
+
+                return request;
+            };
         }
+
+        var send = XMLHttpRequest.prototype.send;
+
+        XMLHttpRequest.prototype.send = function(body) {
+            var list = sent(body);
+
+            if (list.length) {
+                this.addEventListener('loadend', function() {
+                    reset(list);
+                });
+            }
+
+            return send.apply(this, arguments);
+        };
 
         var script = document.createElement('script');
 
