@@ -12,13 +12,28 @@ use Opencart\System\Library\Extension\OcnCaptchaYandex\SmartCaptcha;
  * @package Opencart\Admin\Controller\Extension\OcnCaptchaYandex\Captcha
  */
 class Yandex extends \Opencart\System\Engine\Controller {
+	private const ROUTE = 'extension/ocn_captcha_yandex/captcha/yandex';
+	private const HISTORY_KIND = 'captcha_yandex';
+	private const HISTORY_SOURCE = [
+		'type' => 'setting',
+		'group' => 'captcha_yandex',
+		'stores' => false,
+		'ignore' => ['captcha_yandex_client_key', 'captcha_yandex_server_key']
+	];
+
 	/**
 	 * Index
 	 *
 	 * @return void
 	 */
 	public function index(): void {
-		$this->load->language('extension/ocn_captcha_yandex/captcha/yandex');
+		$this->load->language(self::ROUTE);
+		$this->load->language('extension/ocn_captcha_yandex/kit/settings_history');
+
+		if ($this->user->hasPermission('modify', self::ROUTE)) {
+			$this->load->model('extension/ocn_captcha_yandex/kit/setup');
+			$this->model_extension_ocn_captcha_yandex_kit_setup->ensure();
+		}
 
 		$this->document->setTitle($this->language->get('heading_title'));
 
@@ -63,6 +78,13 @@ class Yandex extends \Opencart\System\Engine\Controller {
 		// The forms ask the captcha of the store settings, on the pages chosen there.
 		$data['selected'] = $this->config->get('config_captcha') == 'yandex';
 		$data['text_selected'] = sprintf($this->language->get($data['selected'] ? 'text_pages' : 'text_select'), $this->url->link('setting/setting', $token));
+
+		$this->load->model('extension/ocn_captcha_yandex/kit/version');
+		$data['version_panel'] = $this->model_extension_ocn_captcha_yandex_kit_version->panel(self::ROUTE);
+		$data['settings_history_url'] = $this->url->link(self::ROUTE . '.settingsHistory', $token);
+		$view = DIR_EXTENSION . 'ocn_captcha_yandex/admin/view/';
+		$data['settings_history_revision'] = filemtime($view . 'javascript/kit/settings-history.js');
+		$this->document->addStyle('../extension/ocn_captcha_yandex/admin/view/stylesheet/kit/settings-history.css?v=' . filemtime($view . 'stylesheet/kit/settings-history.css'));
 
 		$data['header'] = $this->load->controller('common/header');
 		$data['column_left'] = $this->load->controller('common/column_left');
@@ -120,6 +142,8 @@ class Yandex extends \Opencart\System\Engine\Controller {
 
 			$this->load->model('setting/setting');
 
+			$this->load->model('extension/ocn_captcha_yandex/kit/settings_history');
+			$before = $this->model_extension_ocn_captcha_yandex_kit_settings_history->read(self::HISTORY_KIND, 0, self::HISTORY_SOURCE);
 			$this->model_setting_setting->editSetting('captcha_yandex', [
 				'captcha_yandex_status'          => $status ? '1' : '0',
 				'captcha_yandex_client_key'      => $client_key,
@@ -129,6 +153,7 @@ class Yandex extends \Opencart\System\Engine\Controller {
 				'captcha_yandex_fail_open'       => !empty($this->request->post['captcha_yandex_fail_open']) ? '1' : '0'
 			]);
 
+			$this->model_extension_ocn_captcha_yandex_kit_settings_history->record(self::HISTORY_KIND, 0, $before, self::HISTORY_SOURCE);
 			$json['success'] = $this->language->get('text_success') . $warning;
 		}
 
@@ -143,6 +168,8 @@ class Yandex extends \Opencart\System\Engine\Controller {
 	 */
 	public function install(): void {
 		if ($this->user->hasPermission('modify', 'extension/captcha')) {
+			$this->load->model('extension/ocn_captcha_yandex/kit/setup');
+			$this->model_extension_ocn_captcha_yandex_kit_setup->install();
 			$this->load->model('setting/setting');
 
 			$this->model_setting_setting->editSetting('captcha_yandex', [
@@ -154,5 +181,40 @@ class Yandex extends \Opencart\System\Engine\Controller {
 				'captcha_yandex_fail_open'       => '1'
 			]);
 		}
+	}
+
+	public function uninstall(): void {
+		if ($this->user->hasPermission('modify', 'extension/captcha')) {
+			$this->load->model('extension/ocn_captcha_yandex/kit/setup');
+			$this->model_extension_ocn_captcha_yandex_kit_setup->uninstall();
+		}
+	}
+
+	public function settingsHistory(): void {
+		$this->load->model('extension/ocn_captcha_yandex/kit/settings_history');
+		// Backups never supply credentials. Retain the keys currently saved on this store.
+		$this->load->model('setting/setting');
+		$current = $this->model_setting_setting->getSetting(self::HISTORY_SOURCE['group'], 0);
+		$keys = array_intersect_key($current, array_flip(self::HISTORY_SOURCE['ignore']));
+
+		$this->model_extension_ocn_captcha_yandex_kit_settings_history->handle(self::HISTORY_KIND, self::HISTORY_SOURCE + [
+			'validate' => function (array $data, int $id) use ($keys): array {
+				if (!empty($data['captcha_yandex_status'])) {
+					if (empty($keys['captcha_yandex_client_key']) || empty($keys['captcha_yandex_server_key']) || $keys['captcha_yandex_client_key'] === $keys['captcha_yandex_server_key']) {
+						return [$this->language->get('error_restore_keys')];
+					}
+				}
+
+				return [];
+			},
+			'write' => function (array $data, int $id) use ($keys): void {
+				$this->model_setting_setting->editSetting(self::HISTORY_SOURCE['group'], $keys + $data, $id);
+			}
+		]);
+	}
+
+	public function release(): void {
+		$this->load->model('extension/ocn_captcha_yandex/kit/version');
+		$this->model_extension_ocn_captcha_yandex_kit_version->endpoint(self::ROUTE);
 	}
 }

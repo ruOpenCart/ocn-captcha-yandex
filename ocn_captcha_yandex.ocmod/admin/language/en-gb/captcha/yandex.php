@@ -37,3 +37,7 @@ $_['error_client_key']       = 'Client key required!';
 $_['error_server_key']       = 'Server key required!';
 $_['error_same_key']         = 'The server key is the client key: they are different keys!';
 $_['error_server_key_wrong'] = 'SmartCaptcha does not accept this server key!';
+$_['tab_version'] = 'Version';
+$_['tab_general'] = 'General';
+$_['error_restore_keys'] = 'Save the connection keys in settings before enabling this extension.';
+$_['text_history_keys'] = 'History and backups exclude connection keys. Restoring a backup keeps the current keys.';
