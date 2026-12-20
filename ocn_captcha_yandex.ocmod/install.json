@@ -2,7 +2,7 @@
   "name": "OCN: Yandex SmartCaptcha",
   "description": "Капча Yandex SmartCaptcha для форм магазина: регистрация, оформление заказа, отзывы, комментарии, контакты, возвраты. Обычный виджет «Я не робот» или невидимая проверка.",
   "code": "ocn_captcha_yandex",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0",
   "compatibility": {
     "opencart_min": "4.1.0.4",
     "opencart_tested": [
@@ -11,7 +11,7 @@
     "php_min": "8.1"
   },
   "author": "OCN",
-  "link": "https://github.com/ruOpenCart/opencart",
+  "link": "https://github.com/ruOpenCart/ocn-captcha-yandex",
   "ocn": {
     "release": {
       "repository": "ruOpenCart/ocn-captcha-yandex",

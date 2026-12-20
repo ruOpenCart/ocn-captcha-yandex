@@ -1,5 +1,7 @@
 # OCN: Yandex SmartCaptcha для OpenCart 4.1
 
+[Версия 1.0.0](CHANGELOG.md) · OpenCart 4.1.0.4 · PHP от 8.1 · `ocn_captcha_yandex.ocmod.zip`
+
 Yandex SmartCaptcha для форм OpenCart 4.1. Расширение типа «Капча» (`Расширения → Расширения → Капча`), код `yandex`.
 
 ## Требования
